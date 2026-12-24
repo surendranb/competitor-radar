@@ -156,6 +156,20 @@ Zero-auth ATS reconnaissance:
 ```
 Returns departmental distribution (Engineering, AI & ML, Sales/GTM, Product), remote %, and flags strategic hires (e.g. VP Sales, AI Research Lead).
 
+To spot-check department labels without changing the hiring history, try a page
+of titles from the daily US sample from The [Jobs API](https://thejobsapi.com/).
+This optional check needs no key and sends no tracked company names.
+
+```python
+import requests
+from competitor_radar.ats import classify_canonical_department
+
+page = requests.get("https://api.thejobsapi.com/v1/demo/jobs?limit=100", timeout=15)
+page.raise_for_status()
+for job in page.json()["jobs"]:
+    print(classify_canonical_department("", job["title"]), job["title"])
+```
+
 ### 5. `competitor_timeline`
 Query the historical SQLite ledger:
 ```json

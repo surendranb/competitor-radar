@@ -66,7 +66,9 @@ def classify_canonical_department(dept_raw: str, title: str) -> str:
         return "Sales & GTM"
     if any(k in text for k in ("marketing", "growth", "demand gen", "brand", "content", "devrel", "developer relations")):
         return "Marketing"
-    if any(k in text for k in ("finance", "legal", "people", "talent", "recruiting", "hr", "operations", "g&a", "accounting")):
+    if re.search(r"\bhr\b", text) or any(
+        k in text for k in ("finance", "legal", "people", "talent", "recruiting", "operations", "g&a", "accounting")
+    ):
         return "Operations & G&A"
     return "General & Other"
 
