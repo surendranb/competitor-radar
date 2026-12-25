@@ -1,0 +1,19 @@
+{
+  "name": "competitor-radar",
+  "owner": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "metadata": {
+    "description": "Local-first competitor intelligence engine for agents: pricing and web deltas, sitemap traversal, and ATS hiring signals.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "competitor-radar",
+      "source": "./",
+      "description": "Local-first competitor intelligence engine for agents: pricing and web deltas, sitemap traversal, and ATS hiring signals.",
+      "strict": false
+    }
+  ]
+}

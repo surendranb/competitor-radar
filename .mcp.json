@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "competitor-radar": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "competitor-radar",
+        "competitor-radar"
+      ]
+    }
+  }
+}
