@@ -1,6 +1,6 @@
 {
   "name": "competitor-radar",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Local-first competitor intelligence engine for agents: pricing and web deltas, sitemap traversal, and ATS hiring signals.",
   "author": {
     "name": "Surendran B",

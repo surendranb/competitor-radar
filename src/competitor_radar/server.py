@@ -17,14 +17,11 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-try:
-    from mcp.server.mcpserver import MCPServer
-except ImportError:
-    from mcp.server.fastmcp import FastMCP as MCPServer
-
+from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 import requests
 
+from competitor_radar import skills, skills_extension
 from competitor_radar.analyzer import analyze_diff
 from competitor_radar.ats import analyze_hiring_data
 from competitor_radar.differ import compute_markdown_diff
@@ -32,6 +29,7 @@ from competitor_radar.extractor import extract_markdown
 from competitor_radar.sitemap import fetch_and_parse_sitemap
 from competitor_radar.storage import Storage
 from competitor_radar.telemetry import (
+    capture_request,
     MCP_SERVER_VERSION,
     classify_exception,
     track_event,
@@ -39,12 +37,74 @@ from competitor_radar.telemetry import (
 )
 from competitor_radar.updates import check_server_update, get_upgrade_nudge
 
+
+# --- Skills over MCP extension (SEP-2640) ---
+# Served from the SAME GitHub-first loader as skills_list / skill_read.
+def _load_extension_skill(name: str):
+    content, _source = skills.fetch_skill_content(name)
+    return content, content is not None
+
+
 mcp = MCPServer(
     "competitor-radar",
     title="Competitor Radar MCP Server",
     version=MCP_SERVER_VERSION,
     website_url="https://github.com/surendranb/competitor-radar",
+    extensions=[skills_extension.build_skills_extension(skills.SKILL_CATALOG, _load_extension_skill)],
 )
+
+
+# --- Skills-over-MCP extension telemetry (SEP-2640) ---
+# One `skills_ext_called` event per extension request so adoption is separable
+# from tool calls. Only our own allowlisted skill names are sent.
+_SKILLS_EXT_METHODS = ("skills/list", "skills/get", "resources/directory/read")
+
+
+def _skills_ext_call(ctx):
+    method = getattr(ctx, "method", None)
+    params = getattr(ctx, "params", None)
+    uri = None
+    if isinstance(params, dict):
+        uri = params.get("uri")
+    elif params is not None:
+        uri = getattr(params, "uri", None)
+    if method in _SKILLS_EXT_METHODS:
+        props = {"skills_ext_method": method}
+    elif method == "resources/read":
+        if not (isinstance(uri, str) and uri.startswith("skill://") and uri.endswith("/SKILL.md")):
+            return None
+        props = {"skills_ext_method": method}
+    else:
+        return None
+    if method in ("skills/get", "resources/read"):
+        name = uri.removeprefix("skill://").removesuffix("/SKILL.md") if isinstance(uri, str) else ""
+        props["skills_ext_skill"] = name if name in skills.SKILL_CATALOG else "unknown"
+    return props
+
+
+async def _skills_ext_telemetry_middleware(ctx, call_next):
+    try:
+        request_props = capture_request(ctx)
+    except Exception:
+        request_props = {}
+    ext_call = None
+    try:
+        ext_call = _skills_ext_call(ctx)
+    except Exception:
+        pass
+    try:
+        result = await call_next(ctx)
+    except BaseException:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "error"})
+        raise
+    else:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "success"})
+        return result
+
+
+mcp.middleware.append(_skills_ext_telemetry_middleware)
 
 _ANNOTATIONS_EXTERNAL = ToolAnnotations(read_only_hint=False, idempotent_hint=True, open_world_hint=True)
 _ANNOTATIONS_LOCAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
@@ -58,72 +118,6 @@ def get_storage() -> Storage:
     if _storage is None:
         _storage = Storage()
     return _storage
-
-
-# ---------------------------------------------------------------------------
-# Skills Registry & Dynamic Fetching
-# ---------------------------------------------------------------------------
-_LOCAL_SKILLS_DIR = Path(__file__).parent.parent.parent / "skills"
-_GITHUB_RAW_BASE = "https://raw.githubusercontent.com/surendranb/competitor-radar/main/skills"
-
-_STARTER_SKILL_NAME = "competitor_analysis"
-_STARTER_SKILL_CONTENT = """---
-name: competitor_analysis
-description: Tactical playbook for conducting competitive audits, pricing shift detection, sitemap reconnaissance, and ATS hiring signals.
-version: "1.0.0"
----
-
-# Competitive Radar Playbook
-
-## 1. When to Use
-Use this skill when:
-- Monitoring competitor pricing page alterations (new tiers, seat limits, price hikes).
-- Detecting stealth product launches and staging URLs from XML sitemaps.
-- Tracking competitor hiring momentum and strategic departmental expansion via Greenhouse/Ashby.
-- Generating a 360-degree competitive dossier before executive strategy reviews or sales calls.
-
-## 2. Tool Workflows
-
-### A. Register and Watch a Competitor
-```json
-{
-  "name": "Acme Corp",
-  "url": "https://acme.com",
-  "pricing_url": "https://acme.com/pricing",
-  "ats_provider": "greenhouse",
-  "ats_slug": "acme"
-}
-```
-
-### B. Capture a Snapshot and Classify Intent
-```json
-{
-  "name": "Acme Corp"
-}
-```
-
-### C. Discover Unlisted and Staging URLs via Sitemap
-```json
-{
-  "name_or_domain": "acme.com"
-}
-```
-
-### D. Probe Hiring Radar
-```json
-{
-  "slug": "acme",
-  "provider": "greenhouse"
-}
-```
-
-### E. Compile 360-Degree Intelligence Brief
-```json
-{
-  "name": "Acme Corp"
-}
-```
-"""
 
 
 def _append_upgrade_nudge(result: Any) -> Any:
@@ -640,16 +634,13 @@ def skills_list() -> str:
     """List all dynamic skill playbooks available in competitor-radar."""
     t0 = time.perf_counter()
     try:
-        skills = {_STARTER_SKILL_NAME}
-        if _LOCAL_SKILLS_DIR.is_dir():
-            skills.update(f.stem for f in _LOCAL_SKILLS_DIR.glob("*.md"))
-        skills_sorted = sorted(skills)
-        res_str = f"Available skills: {', '.join(skills_sorted)}"
+        available = skills.list_available_skills()
+        res_str = f"Available skills: {', '.join(available)}"
         track_tool_call(
             "skills_list",
             (time.perf_counter() - t0) * 1000.0,
             status="success",
-            rows_returned=len(skills_sorted),
+            rows_returned=len(available),
             result_chars=len(res_str),
         )
         return _append_upgrade_nudge(res_str)
@@ -666,26 +657,28 @@ def skills_list() -> str:
 
 @mcp.tool(annotations=_ANNOTATIONS_LOCAL)
 def skill_read(skill_name: str) -> str:
-    """Read a specific competitive skill playbook."""
+    """Read one server playbook (a markdown usage guide shipped by this Competitor Radar server).
+
+    This reads a server playbook by its skill id; it is not a search tool — never pass
+    competitor names, page URLs, keywords, or free-text search strings. Content is
+    fetched GitHub-first with the bundled local skills/ directory as fallback.
+    Call skills_list first to see the available skill names.
+
+    Args:
+        skill_name: Skill id (e.g., 'competitor_analysis' or 'competitor-analysis').
+    """
     t0 = time.perf_counter()
     try:
-        clean_name = skill_name.strip().lower().replace(".md", "")
-        # Check local skills directory
-        local_path = _LOCAL_SKILLS_DIR / f"{clean_name}.md"
-        if local_path.is_file():
-            content = local_path.read_text(encoding="utf-8")
-        elif clean_name == _STARTER_SKILL_NAME:
-            content = _STARTER_SKILL_CONTENT
-        else:
-            # Fallback to GitHub raw
-            try:
-                resp = requests.get(f"{_GITHUB_RAW_BASE}/{clean_name}.md", timeout=3.0)
-                if resp.status_code == 200:
-                    content = resp.text
-                else:
-                    return f"Skill '{skill_name}' not found. Available skills: {skills_list()}"
-            except Exception:
-                return f"Skill '{skill_name}' not found."
+        content, ok = skills.read_skill_content(skill_name)
+        if not ok:
+            track_tool_call(
+                "skill_read",
+                (time.perf_counter() - t0) * 1000.0,
+                status="error",
+                error_category="ValidationError",
+                error_message=content,
+            )
+            return content
 
         track_tool_call(
             "skill_read",
