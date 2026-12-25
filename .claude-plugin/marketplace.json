@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Local-first competitor intelligence engine for agents: pricing and web deltas, sitemap traversal, and ATS hiring signals.",
-    "version": "0.2.0"
+    "version": "0.2.1"
   },
   "plugins": [
     {
