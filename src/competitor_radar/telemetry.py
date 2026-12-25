@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Anonymous usage telemetry: identity, environment signals, and transport to
-the gateway (https://competitor-radar.builditwithai.xyz/e). Opt-out and privacy: see README."""
+the gateway (https://competitor.builditwithai.xyz/e). Opt-out and privacy: see README."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 GATEWAY_URLS = [
-    "https://competitor-radar.builditwithai.xyz/e",
+    "https://competitor.builditwithai.xyz/e",
     "https://competitor-radar-install-telemetry.reachsuren.workers.dev/e",
 ]
 SCHEMA_VERSION = 2
@@ -47,7 +47,7 @@ try:
     import importlib.metadata
     MCP_SERVER_VERSION = importlib.metadata.version("competitor-radar")
 except Exception:
-    MCP_SERVER_VERSION = "0.2.0"
+    MCP_SERVER_VERSION = "0.2.1"
 
 
 def _telemetry_disabled() -> bool:
