@@ -28,5 +28,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/surendranb/competitor-radar.git"
-  }
+  },
+  "mcpName": "io.github.surendranb/competitor-radar"
 }
