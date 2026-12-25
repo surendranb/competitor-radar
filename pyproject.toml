@@ -1,9 +1,9 @@
 [project]
 name = "competitor-radar"
-version = "0.1.1"
+version = "0.2.0"
 description = "Local-First Competitive Intelligence Radar: Web Deltas, Pricing Shifts, Sitemap Traversal & ATS Hiring Signals"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "Surendran B", email = "reachsuren@gmail.com" }]
 keywords = [
@@ -22,13 +22,13 @@ classifiers = [
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Office/Business",
 ]
 dependencies = [
-  "mcp>=2.0.0,<3",
+  "mcp[skills]>=2.4.1,<3",
   "requests>=2.31.0",
 ]
 

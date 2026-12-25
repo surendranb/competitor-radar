@@ -110,6 +110,8 @@ claude mcp add competitor-radar -- npx -y competitor-radar
 | `hiring_radar` | Probe Greenhouse/Ashby boards for department velocity | Active jobs, department breakdown, leadership/AI roles |
 | `competitor_timeline` | Query historical changes across competitors | Chronological ledger of strategic modifications |
 | `competitor_brief` | Synthesize 360-degree executive dossier | Comprehensive CommonMark competitive briefing |
+| `skills_list` | List available skill playbooks | Skill ids served by this server |
+| `skill_read` | Read one playbook by skill id | Playbook markdown (not a search tool) |
 
 ### 1. `watch_competitor`
 Register a competitor once:
@@ -175,6 +177,22 @@ Compiles an executive 360-degree competitive dossier:
   "name": "Linear"
 }
 ```
+
+---
+
+## 🧭 Skills over MCP
+
+Competitor Radar advertises the **Skills over MCP** extension
+(`io.modelcontextprotocol/skills`, SEP-2640) with `directoryRead` support, so
+clients that implement the extension can discover and fetch playbooks natively:
+
+- `skills/list` / `skills/get` for `skill://competitor-analysis/SKILL.md`
+- `resources/directory/read skill://competitor-analysis`
+- `resources/read` of the `skill://` resource
+
+Content is served from the same GitHub-first loader as the `skills_list` /
+`skill_read` tools (bundled `skills/` fallback), with a sha256 + byte-size
+manifest. Clients without extension support keep using the legacy tools.
 
 ---
 
