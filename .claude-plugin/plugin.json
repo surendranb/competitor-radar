@@ -1,0 +1,31 @@
+{
+  "name": "competitor-radar",
+  "version": "0.1.1",
+  "description": "Local-first competitor intelligence engine for agents: pricing and web deltas, sitemap traversal, and ATS hiring signals.",
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://competitor.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/competitor-radar",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "competitor-intelligence",
+    "seo",
+    "claude",
+    "ai-agents"
+  ],
+  "mcpServers": {
+    "competitor-radar": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "competitor-radar",
+        "competitor-radar"
+      ]
+    }
+  }
+}

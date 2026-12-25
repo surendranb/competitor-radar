@@ -1,3 +1,5 @@
+<!-- mcp-name: io.github.surendranb/competitor-radar -->
+
 # Competitor Radar 📡
 
 > **Local-First Competitive Intelligence Engine & Model Context Protocol (MCP) Server.**  
