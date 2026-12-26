@@ -109,7 +109,7 @@ def test_legacy_tools_unchanged():
                 server.mcp, client_info=Implementation(name="claude-code", version="9.9.9"), mode="auto",
             ) as client:
                 listed = await client.call_tool("skills_list", {})
-                assert "competitor_analysis" in listed.content[0].text
+                assert "competitor-analysis" in listed.content[0].text
 
                 read = await client.call_tool("skill_read", {"skill_name": "competitor_analysis"})
                 assert "Competitive Radar Playbook" in read.content[0].text

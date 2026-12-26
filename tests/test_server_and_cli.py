@@ -55,10 +55,13 @@ def test_competitor_brief():
 
 def test_skills_tools():
     skills = skills_list()
-    assert "competitor_analysis" in skills
+    assert "competitor-analysis" in skills
 
-    content = skill_read("competitor_analysis")
+    content = skill_read("competitor-analysis")
     assert "Competitive Radar Playbook" in content
+
+    legacy_alias = skill_read("competitor_analysis")
+    assert "Competitive Radar Playbook" in legacy_alias
 
 
 def test_check_for_updates():

@@ -1,5 +1,5 @@
 ---
-name: competitor_analysis
+name: competitor-analysis
 description: Tactical playbook for conducting competitive audits, pricing shift detection, sitemap reconnaissance, and ATS hiring signals.
 version: "1.0.0"
 ---

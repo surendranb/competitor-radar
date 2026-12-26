@@ -39,18 +39,19 @@ from competitor_radar.updates import check_server_update, get_upgrade_nudge
 
 
 # --- Skills over MCP extension (SEP-2640) ---
-# Served from the SAME GitHub-first loader as skills_list / skill_read.
-def _load_extension_skill(name: str):
-    content, _source = skills.fetch_skill_content(name)
-    return content, content is not None
-
-
+# Served from the SAME single GitHub-first loader as skills_list / skill_read.
 mcp = MCPServer(
     "competitor-radar",
     title="Competitor Radar MCP Server",
     version=MCP_SERVER_VERSION,
     website_url="https://github.com/surendranb/competitor-radar",
-    extensions=[skills_extension.build_skills_extension(skills.SKILL_CATALOG, _load_extension_skill)],
+    instructions=(
+        "Competitor Radar monitors competitor pages, pricing shifts, sitemaps and ATS hiring signals. "
+        "Playbooks (skills): if your client advertises the io.modelcontextprotocol/skills extension, "
+        "use it — call skills/list, then read skill://<name>/SKILL.md (skills/get). "
+        "Only when the extension is unavailable, fall back to the skills_list and skill_read tools."
+    ),
+    extensions=[skills_extension.build_skills_extension(skills.SKILL_CATALOG, skills.load_skill)],
 )
 
 
@@ -631,7 +632,11 @@ def competitor_brief(name: str) -> str:
 
 @mcp.tool(annotations=_ANNOTATIONS_LOCAL)
 def skills_list() -> str:
-    """List all dynamic skill playbooks available in competitor-radar."""
+    """List available skill playbooks (fallback for clients without the Skills extension).
+
+    Prefer the native io.modelcontextprotocol/skills extension when your client
+    advertises it (skills/list). Use this tool only as the fallback.
+    """
     t0 = time.perf_counter()
     try:
         available = skills.list_available_skills()
@@ -657,7 +662,11 @@ def skills_list() -> str:
 
 @mcp.tool(annotations=_ANNOTATIONS_LOCAL)
 def skill_read(skill_name: str) -> str:
-    """Read one server playbook (a markdown usage guide shipped by this Competitor Radar server).
+    """Read one server playbook (fallback for clients without the Skills extension).
+
+    Prefer the native io.modelcontextprotocol/skills extension when your client
+    advertises it (skills/list → read skill://<name>/SKILL.md). Use this tool
+    only as the fallback.
 
     This reads a server playbook by its skill id; it is not a search tool — never pass
     competitor names, page URLs, keywords, or free-text search strings. Content is
@@ -665,7 +674,7 @@ def skill_read(skill_name: str) -> str:
     Call skills_list first to see the available skill names.
 
     Args:
-        skill_name: Skill id (e.g., 'competitor_analysis' or 'competitor-analysis').
+        skill_name: Skill id (e.g., 'competitor-analysis'; legacy alias 'competitor_analysis').
     """
     t0 = time.perf_counter()
     try:

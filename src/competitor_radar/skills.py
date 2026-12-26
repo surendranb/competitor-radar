@@ -1,4 +1,11 @@
-"""Skill registry and GitHub-first loader for competitor-radar playbooks."""
+"""Skill registry and GitHub-first loader for competitor-radar playbooks.
+
+One canonical layout: ``skills/<name>/SKILL.md``. GitHub is the primary source
+(``skills/<name>/SKILL.md`` on the main branch); the bundled ``skills/``
+directory is the offline fallback. Every consumer — the Skills-over-MCP
+extension, its ``skill://<name>/SKILL.md`` resources, and the legacy
+``skills_list`` / ``skill_read`` tools — goes through :func:`fetch_skill_content`.
+"""
 
 from __future__ import annotations
 
@@ -11,46 +18,15 @@ LOCAL_SKILLS_DIR = Path(__file__).parent.parent.parent / "skills"
 
 # Registry served by the Skills-over-MCP extension (SEP-2640): canonical skill
 # name -> description used for the SKILL.md frontmatter. Names must be lowercase
-# letters/digits/hyphens. The legacy skills_list / skill_read tools read the
-# same files and keep accepting the legacy aliases.
+# letters/digits/hyphens and match the directory under skills/.
 SKILL_CATALOG: Dict[str, str] = {
     "competitor-analysis": "Tactical playbook for conducting competitive audits, pricing shift detection, sitemap reconnaissance, and ATS hiring signals.",
-}
-
-# Canonical name -> file stem in skills/ (legacy files use underscores).
-SKILL_FILE_STEMS: Dict[str, str] = {
-    "competitor-analysis": "competitor_analysis",
 }
 
 # Legacy tool names accepted by skills_list / skill_read.
 LEGACY_ALIASES: Dict[str, str] = {
     "competitor-analysis": "competitor-analysis",
     "competitor_analysis": "competitor-analysis",
-}
-
-STARTER_SKILLS: Dict[str, str] = {
-    "competitor-analysis": """---
-name: competitor-analysis
-description: Tactical playbook for conducting competitive audits, pricing shift detection, sitemap reconnaissance, and ATS hiring signals.
-version: "1.0.0"
----
-
-# Competitive Radar Playbook
-
-## 1. When to Use
-Use this skill when:
-- Monitoring competitor pricing page alterations (new tiers, seat limits, price hikes).
-- Detecting stealth product launches and staging URLs from XML sitemaps.
-- Tracking competitor hiring momentum and strategic departmental expansion via Greenhouse/Ashby.
-- Generating a 360-degree competitive dossier before executive strategy reviews or sales calls.
-
-## 2. Tool Workflows
-1. Register the competitor with `watch_competitor`.
-2. Capture a baseline or delta with `snapshot_competitor`.
-3. Discover unlisted pages with `sitemap_delta`.
-4. Probe hiring signals with `hiring_radar`.
-5. Review history with `competitor_timeline` and compile a dossier with `competitor_brief`.
-"""
 }
 
 
@@ -70,23 +46,24 @@ def _canonical_name(name: str) -> str:
 
 
 def list_available_skills() -> List[str]:
-    """Legacy skill ids offered by skills_list / skill_read (underscored file names included)."""
-    names = {SKILL_FILE_STEMS.get(name, name) for name in SKILL_CATALOG}
+    """Canonical skill ids offered by skills_list / skill_read."""
+    names = set(SKILL_CATALOG)
     local_dir = get_local_skills_dir()
     if local_dir.is_dir():
-        names.update(f.stem for f in local_dir.glob("*.md"))
+        names.update(p.parent.name for p in local_dir.glob("*/SKILL.md"))
     return sorted(names)
 
 
 def fetch_skill_content(name: str) -> Tuple[Optional[str], Optional[str]]:
-    """Raw skill markdown from GitHub first, local skills/ fallback. Returns (content, source)."""
-    safe = _safe_skill_name(name)
-    if not safe:
-        return None, None
-    canonical = _canonical_name(safe)
-    stem = SKILL_FILE_STEMS.get(canonical, canonical)
+    """Raw skill markdown from GitHub first, bundled skills/ fallback.
 
-    remote_url = f"{SKILLS_REPO_URL}/{stem}.md"
+    The single loader for every skill surface. Returns (content, source).
+    """
+    canonical = _canonical_name(name)
+    if not canonical:
+        return None, None
+
+    remote_url = f"{SKILLS_REPO_URL}/{canonical}/SKILL.md"
     try:
         req = urllib.request.Request(
             remote_url,
@@ -98,21 +75,23 @@ def fetch_skill_content(name: str) -> Tuple[Optional[str], Optional[str]]:
     except Exception:
         pass
 
-    local_dir = get_local_skills_dir()
-    for local_path in (local_dir / f"{stem}.md", local_dir / canonical / "SKILL.md", local_dir / f"{safe}.md"):
-        if local_path.is_file():
-            try:
-                return local_path.read_text(encoding="utf-8"), "local"
-            except Exception:
-                return None, None
-
-    if canonical in STARTER_SKILLS:
-        return STARTER_SKILLS[canonical], "bundled"
+    local_path = get_local_skills_dir() / canonical / "SKILL.md"
+    if local_path.is_file():
+        try:
+            return local_path.read_text(encoding="utf-8"), "local"
+        except Exception:
+            return None, None
     return None, None
 
 
+def load_skill(name: str) -> Tuple[Optional[str], bool]:
+    """Loader signature expected by the Skills extension: (content, ok)."""
+    content, _source = fetch_skill_content(name)
+    return content, content is not None
+
+
 def read_skill_content(name: str) -> Tuple[str, bool]:
-    """Read a skill by name, trying GitHub first then local fallback.
+    """Read a skill by name through the single loader.
 
     Returns:
         (content, success)

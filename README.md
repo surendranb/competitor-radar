@@ -202,9 +202,13 @@ clients that implement the extension can discover and fetch playbooks natively:
 - `resources/directory/read skill://competitor-analysis`
 - `resources/read` of the `skill://` resource
 
-Content is served from the same GitHub-first loader as the `skills_list` /
-`skill_read` tools (bundled `skills/` fallback), with a sha256 + byte-size
-manifest. Clients without extension support keep using the legacy tools.
+Playbooks live in one canonical layout (`skills/<name>/SKILL.md`), served
+GitHub-first with the bundled `skills/` directory as the offline fallback. One
+loader feeds the extension, the `skill://` resources and the legacy tools. The
+extension fetches skills concurrently (up to 8 at a time) and caches the
+assembled catalog for 5 minutes, so repeated `skills/list` / `skills/get` calls
+are instant; the manifest carries a sha256 + byte-size. Clients without
+extension support keep using `skills_list` / `skill_read` as the fallback.
 
 ---
 
