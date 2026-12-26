@@ -100,6 +100,18 @@ claude mcp add competitor-radar -- npx -y competitor-radar
 
 ---
 
+#### Google Antigravity (plugin)
+
+This repo is also an Antigravity plugin: `.antigravity-plugin/plugin.json` declares it and root `mcp_config.json` launches the local stdio server with `uvx`.
+
+```bash
+agy plugin install https://github.com/surendranb/competitor-radar
+```
+
+Or install a local clone with `agy plugin install ./competitor-radar`, then validate with `agy plugin validate ./competitor-radar`.
+
+---
+
 ## 🛠️ The 6 High-Value MCP Tools
 
 | Tool | Purpose | Primary Output |

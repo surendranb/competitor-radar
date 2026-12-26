@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "competitor-radar",
+  "displayName": "Competitor Radar",
+  "version": "0.2.1",
+  "description": "Local-first competitor intelligence for agents: pricing and web deltas, sitemap traversal, and zero-auth ATS hiring radar.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Watch linear.app and snapshot its pricing page for changes",
+    "Run a hiring radar for Linear on Ashby",
+    "Generate a competitor brief for Linear from its timeline"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://github.com/surendranb"
+  },
+  "homepage": "https://competitor.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/competitor-radar",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "competitor-intelligence",
+    "competitive-intelligence",
+    "pricing-tracker",
+    "sitemap-diff",
+    "ats",
+    "hiring-signals",
+    "web-monitoring"
+  ]
+}

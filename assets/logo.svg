@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Competitor Radar">
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="#111827"/>
+  <g transform="translate(64 64)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="0" cy="0" r="38" stroke="#34D399" stroke-width="4" opacity="0.35"/>
+    <circle cx="0" cy="0" r="25" stroke="#34D399" stroke-width="4" opacity="0.55"/>
+    <path d="M0 0 L0 -38 A38 38 0 0 1 27 -27 Z" fill="#34D399" opacity="0.35"/>
+    <path d="M0 -24 L0 -38" stroke="#6EE7B7" stroke-width="5"/>
+    <path d="M24 0 L38 0" stroke="#F9FAFB" stroke-width="4"/>
+    <path d="M-24 0 L-38 0" stroke="#F9FAFB" stroke-width="4"/>
+    <path d="M0 24 L0 38" stroke="#F9FAFB" stroke-width="4"/>
+    <circle cx="0" cy="0" r="5" fill="#F9FAFB" stroke="none"/>
+    <circle cx="24" cy="-24" r="6" fill="#FBBF24" stroke="none"/>
+  </g>
+</svg>

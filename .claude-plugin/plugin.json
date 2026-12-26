@@ -24,7 +24,7 @@
       "args": [
         "--from",
         "competitor-radar",
-        "competitor-radar"
+        "competitor-radar-mcp"
       ]
     }
   }
