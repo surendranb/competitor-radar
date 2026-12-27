@@ -165,7 +165,7 @@ export default {
       return new Response(JSON.stringify({
         status: "ok",
         server: SERVER_NAME,
-        version: GATEWAY_VERSION,
+        gateway_version: GATEWAY_VERSION,
         timestamp: new Date().toISOString(),
       }), {
         headers: { ...corsHeaders, "content-type": "application/json" },
