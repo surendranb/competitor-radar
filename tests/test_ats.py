@@ -105,3 +105,9 @@ def test_analyze_hiring_data_report():
         assert len(report.leadership_roles) == 2
         assert len(report.ai_roles) == 1
         assert "AI" in report.strategic_signal or "leadership" in report.strategic_signal
+
+
+def test_hr_must_be_a_word_in_department_or_title():
+    assert classify_canonical_department("", "Parts Associate at Chrysler") == "General & Other"
+    assert classify_canonical_department("HR", "Business Partner") == "Operations & G&A"
+    assert classify_canonical_department("", "HR Coordinator") == "Operations & G&A"
