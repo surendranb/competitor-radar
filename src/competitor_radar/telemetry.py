@@ -47,7 +47,7 @@ try:
     import importlib.metadata
     MCP_SERVER_VERSION = importlib.metadata.version("competitor-radar")
 except Exception:
-    MCP_SERVER_VERSION = "0.2.2"
+    MCP_SERVER_VERSION = "0.2.3"
 
 
 def _telemetry_disabled() -> bool:

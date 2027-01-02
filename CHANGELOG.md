@@ -2,6 +2,13 @@
 
 All notable changes to `competitor-radar` are documented in this file.
 
+## [0.2.3] — 2027-01-02
+
+### Fixed — hiring department classifier
+
+- **HR matched as a word**: `classify_canonical_department` matched the substring `hr`, so "Chrysler" (and any title carrying those two letters) landed in Operations & G&A. The HR check now uses `\bhr\b`; every other keyword rule is unchanged. Contributor: Ahmed H (thejobsapi) in #2.
+- **Regression test**: `tests/test_ats.py::test_hr_must_be_a_word_in_department_or_title` covers "Parts Associate at Chrysler" → General & Other, "HR / Business Partner" and "HR Coordinator" → Operations & G&A.
+
 ## [0.2.2] — 2026-12-27
 
 ### Fixed — Skills over MCP extension
